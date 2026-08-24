@@ -1,0 +1,4 @@
+interface:
+  display_name: "Business Review"
+  short_description: "Pressure-test buyers, positioning, pricing, and product value"
+  default_prompt: "Use $business-review to analyze this product's buyers, positioning, pricing, and product experience."

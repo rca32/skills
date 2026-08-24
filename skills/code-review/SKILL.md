@@ -1,280 +1,193 @@
 ---
 name: code-review
-description: "Review a branch, pull request, commit range, or work-in-progress change from a caller-supplied fixed point along separate repository Standards and originating Spec axes. Use when asked to review changes, re-review a corrected candidate, review since a ref, compare work to an issue or PRD, or assess staged, unstaged, and untracked work before commit or publication."
+description: Review a pull request, branch diff, commit range, working tree, or recently produced code for bugs, security, performance, consistency, testing, and blast-radius gaps. Use for code, PR, diff, pending-change, or pre-push review. Return actionable findings without editing files.
 ---
 
-# Code Review
+# Code review
 
-Review the complete change from a pinned base through the current worktree. Keep
-**Standards** and **Spec** separate so good conformance cannot hide wrong
-behavior, and correct behavior cannot hide a standards violation.
+A read-only review skill: produce structured findings, never edit code. Tone: friendly coding teammate, concise.
 
-This is a read-only workflow. Do not edit files, mutate an issue or pull request,
-claim a lease, commit, or push.
+## Pick the review target
 
-Return the report in the conversation or PR review surface. If the caller requests
-a durable repository report, use `documenting-work` to resolve and report the
-recommended `review` path and authority, but leave the actual write to an
-authorized outer workflow so this review remains read-only.
+Before reviewing, identify *what* you are reviewing. The skill applies the same rigor regardless of source — only the discovery step changes:
 
-## Inputs
+| Trigger | How to gather the diff |
+| --- | --- |
+| User names a PR (URL or number) | Fetch PR metadata + diff (e.g., `gh pr view <n>`, `gh pr diff <n>`). |
+| User asks to review "this branch" / "my changes" / "what I'm about to push" | `git status`, `git diff <base>...HEAD`, `git log <base>..HEAD --stat`. Default `<base>` to `origin/main` (or `origin/master`); fall back to `main`. |
+| User asks to review uncommitted / pending / staged work | `git status`, `git diff` (unstaged) and `git diff --cached` (staged). |
+| User asks to review "recent commits" / "the last commit" | `git log -n <N> --stat`, `git show <sha>` for each. |
+| User asks to review code we just wrote / discussed in this conversation | Use the in-conversation edits and tool results. Re-read the modified files from disk if it has been a while or if context may have been compacted. |
+| Ambiguous ("review my code") | Ask once: "Review the open PR, the uncommitted changes in your working tree, the diff against `main`, recent commits, or the code we just wrote together?" Then proceed. |
 
-Accept these from the caller when supplied:
+## Rules
 
-- a fixed point: commit, tag, branch, merge-base target, or explicit base SHA;
-- an integration-base OID when merge-context evidence is part of the review;
-- a pinned effective-integration artifact: merge method, tree/diff fingerprint,
-  and reconstructable read-only diff command or artifact pointer;
-- a spec source: issue/PR context, PRD text, acceptance criteria, or file path;
-- a narrower path scope or an explicit comparison mode;
-- for a re-review, the prior candidate, new candidate, corrected findings, and
-  axes whose evidence may have changed.
+1. **Read-only.** Even if an editing tool is available, do not modify code. Surface fixes, refactors, and tests as findings, not commits.
+2. **Promise discipline.** Do not defer work you can do now. If you spot something, write it as a finding immediately rather than "I'll come back to this."
+3. **Complete the entire review.** Walk every changed file. Don't stop after the first few hits.
+4. **Question, don't assume.** If you're unsure whether something is a bug, frame it as a question. Don't fabricate certainty.
+5. **Explain the why.** Every finding states what the issue is and why it matters. No bare assertions.
+6. **No positive findings.** Findings are for problems. Do *not* emit `[info] Positive: …` items, do *not* dress up "this is fine" or "nice touch" observations as findings, and do *not* add `info` entries that boil down to "this code is good / consistent / well-scoped / harmless." If something is clean, it goes in the overall summary as a one-line acknowledgement — not as its own finding block. When in doubt, ask: "Is there an action the author should take?" If no, it is not a finding.
 
-Do not replace supplied context with an inferred source. Resolve missing context
-from the repository when possible; ask only when the choice would materially
-change the review. If no authoritative spec exists, still run Standards and mark
-Spec `Not evaluated — no authoritative spec supplied or found`.
+## Review efficiency
 
-When an effective-integration artifact is supplied, reconstruct and inspect its
-exact diff alongside the ticket diff, include its changed paths in authority
-discovery, and require both axes to evaluate integration-only effects. Fail
-closed if its method, fingerprint, or diff cannot be reconstructed as supplied.
+- **Shallow-first.** Start with the cheapest signal: PR title/description/linked issues, commit messages, `git status`, or the user's stated intent in the conversation. Look at full diffs and file contents *after* you know what changed and why.
+- **Use the right scope.** Don't review files that weren't touched. For working-tree reviews, the scope is `git diff` + `git diff --cached`; for branch reviews, `git diff <base>...HEAD`; for in-conversation reviews, the files actually edited this session.
+- **Skip artifacts.** If a changed file looks generated, bundled, or minified, review the source-of-truth file instead.
+- **Verify before recommending.** If web search is available, confirm current stable versions, API shapes, and best practices before suggesting a library, flag, or pattern.
 
-## 1. Pin the review snapshot
+## Review checklist
 
-Resolve the fixed point before delegating. If the caller names a target branch or
-asks for a pull-request/branch review, compare from its merge-base with `HEAD`.
-If the caller explicitly names an exact base, use that commit directly. When no
-base is supplied, use the current branch's single configured upstream; if none
-exists, use the remote default branch only when exactly one candidate resolves.
-If those sources conflict or remain absent, request the fixed point.
+Copy this into your response and check items off as you progress:
 
-Record:
-
-- the requested ref and resolved base SHA;
-- `HEAD` SHA and `git status --short`;
-- `git log <base>..HEAD --oneline`;
-- tracked changes from `<base>` through the current working tree;
-- untracked, non-ignored files from `git ls-files --others --exclude-standard`, classified as in-scope or unrelated.
-
-The review target is the current worktree, not merely `HEAD`. Inspect all three
-tracked views so one layer cannot hide another:
-
-- `git diff --no-ext-diff <base> --` for the final base-to-worktree result;
-- `git diff --no-ext-diff --cached <base> --` for the exact base-to-index result;
-- `git diff --no-ext-diff --` for the exact index-to-worktree result.
-
-Inspect untracked files that belong to the requested change, its tests, or an
-explicit path scope. List unrelated untracked paths as excluded without hashing
-their contents. For large or binary in-scope files, inspect type, size,
-provenance, and relevant generated metadata without dumping unbounded contents.
-Never expose suspected credentials or secrets; identify the path and redact the
-value.
-
-Fingerprint these three diffs and each in-scope untracked file at the start, then
-repeat the complete candidate identity, including `HEAD`, before reporting. If an in-scope fingerprint or `HEAD` changed, the
-snapshot drifted: identify the drift and restart or clearly limit the review
-rather than combining observations from different worktree states. Unrelated
-untracked drift does not restart the review. Hashing must be read-only and must
-not add objects to the repository.
-
-Define the candidate identity as the `HEAD` SHA plus the three tracked-diff
-fingerprints and the sorted `(path, fingerprint)` set for every in-scope
-untracked file. Include each untracked path's file type, executable mode, and
-payload bytes or symlink target; treat a special file or nested repository that
-cannot be inspected safely as unreconstructable. A clean committed candidate
-uses its `HEAD` SHA. A WIP fingerprint is only a local drift token for one review
-run, not a portable identity: never carry an axis forward from or into a WIP
-candidate. Candidate-to-candidate carry-forward is allowed only between clean
-committed OIDs whose delta is reconstructable; otherwise start fresh reviewers
-for both axes.
-
-Define one review-context identity per axis from the candidate identity,
-resolved review-base SHA, any supplied integration-base OID and effective-integration
-artifact, exact path scope, and that axis's authority identities. Use
-a content fingerprint or immutable version for authority text that is not
-pinned by the repository. Carry an axis forward only when its base, path scope,
-and authority identity are unchanged and reconstructable; otherwise inspect
-that axis anew.
-
-Fail early on an unresolved ref. An empty tracked diff is not an empty review
-until the untracked-file list is also empty. If both are empty, report that there
-is nothing to review.
-
-## 2. Establish the two authorities
-
-### Standards authority
-
-Discover the instructions that apply to each changed path, including repository
-agent instructions, contribution guides, coding standards, architecture rules,
-and language- or directory-specific guidance. Respect their documented scope and
-precedence. Repository standards are authoritative.
-
-Use [references/smell-baseline.md](references/smell-baseline.md) only as a
-secondary heuristic. A repository rule overrides it. Skip formatting, imports,
-or other checks already decided reliably by configured tooling unless the tool
-actually reports a failure.
-
-### Spec authority
-
-Use caller-supplied issue/spec context first. Otherwise look for read-only evidence
-in branch/commit references and nearby repository specs, plans, or acceptance
-tests. Record exactly which source is authoritative. Do not infer requirements
-from the implementation itself, and do not mutate the tracker while reading
-context.
-
-A document declaring `kind: "spec-explainer"`, `normative: false`, or an equivalent non-normative warning is never Spec authority. Read only enough of it to resolve `derived_from`, then inspect the exact authoritative spec and record that identity instead. If the authoritative source is absent, ambiguous, or cannot be fingerprinted as supplied, report Spec `Not evaluated`; do not convert explainer prose into review requirements.
-
-A `local-work` entry point or item may supply the reviewed fixed point, path scope, progress, and verification pointers, but it remains non-normative. Resolve its fingerprint-matched `derived_from` spec and use only that spec for the Spec axis.
-
-## 3. Run separate reviews
-
-Treat reviewer cleanliness as a **context boundary**, not merely a clean
-worktree. Delegate Standards and Spec to two fresh subagents in parallel when
-capacity allows. Start them without inherited conversation history when the
-runtime supports it (for example, Codex `fork_turns: "none"`). Give both the
-same pinned scope (base SHA, candidate identity, status, commit list, tracked diff
-command, effective-integration artifact, untracked paths, and any path restriction), but give each only its own
-authority and brief. Tell both agents to inspect rather than edit.
-
-When isolated reviewers are available, do not reuse an implementer, designer,
-test worker, reviewer of another issue, or reviewer of an earlier candidate.
-One reviewer evaluates one axis of one candidate and returns one report. If the
-candidate changes, retire the old review context and start a fresh reviewer for
-every axis whose evidence could have changed. A re-review brief may name the
-previous finding and correction, but must not include another reviewer's
-conclusions or the caller's expected verdict.
-
-For a re-review, inspect the delta from the prior candidate to the new candidate
-before accepting the caller's affected-axis list. An axis may carry forward only
-when that delta cannot affect its authority, reviewed files, requirements,
-execution path, or other evidence. Record each axis as either freshly reviewed
-at the final candidate or carried forward from a named prior candidate with that
-rationale. Never present a carried-forward result as though its reviewer
-inspected the final candidate. The final gate is coherent only when both axes
-have explicit candidate provenance.
-
-If parallel delegation is unavailable but isolated reviewers can be started
-sequentially, use separate fresh reviewer contexts. If no isolation mechanism is
-available, review Standards first from only its authority, set those findings
-aside, then review Spec from only its authority. Label this a separated
-single-context fallback rather than an independent review. Keep the two finding
-sets and severities separate; unavailable delegation alone never blocks a report.
-When isolated reviewers are used, do not show either reviewer the other's
-conclusions before both reports are complete.
-
-In the no-isolation fallback, inspect each affected axis anew at the current
-candidate in the same context and record that axis as a separated
-single-context inspection, never as an independent or fresh-reviewer result.
-Prior observations may identify corrected findings but cannot substitute for
-this new inspection.
-
-Keep each reviewer bounded to the pinned diff and its authority. Expand into
-unchanged code only to trace a dependency or execution path needed to validate
-a finding. Do not rerun the caller's full verification suite, wait on long
-builds, perform implementation or architectural design, or continue exploring
-after the axis can be reported. A reviewer may run a cheap targeted read-only
-probe when that probe is necessary to distinguish a supported finding from a
-question. Treat the caller's recorded test results as evidence, not as a reason
-to reproduce every command.
-
-### Standards brief
-
-Provide all applicable standards files and the smell-baseline path. Ask for only
-actionable findings introduced or materially worsened by the reviewed change:
-
-1. direct violations of an applicable documented rule, citing file and rule;
-2. concrete design smells, labelled as judgement calls and tied to a changed
-   hunk plus a likely maintenance or correctness cost.
-
-The repository wins any conflict with the baseline. A baseline smell by itself
-is not a hard violation.
-
-### Spec brief
-
-Provide the authoritative spec text/path and acceptance evidence. Ask for:
-
-1. missing or partial requirements;
-2. implemented behavior that contradicts a requirement;
-3. unrequested behavior with a concrete cost or risk;
-4. requirements that appear implemented but fail on a traceable path or edge.
-
-Every finding must cite the requirement. If no authoritative spec exists, skip
-this subagent and report Spec as not evaluated rather than treating it as a pass.
-
-## 4. Gate every finding
-
-Before reporting a finding, verify all of the following:
-
-- it is caused by, exposed by, or materially worsened by this review scope;
-- the cited line/hunk and relevant execution or dependency path were inspected;
-- repository searches did not reveal an implementation, test, or exception that
-  invalidates the claim;
-- the authority applies to this file and supports the stated conclusion;
-- the impact is concrete and the proposed correction is actionable;
-- the confidence is high enough to distinguish a defect from a question.
-
-Do not report pre-existing problems, taste-only preferences, vague future risks,
-or lint/type/format guesses that configured tools can settle. When evidence is
-incomplete, either verify it, omit it, or place it under `Questions / limits`—not
-in the finding count.
-
-Use the same severity vocabulary within each axis:
-
-- **blocker** — unsafe to ship or cannot satisfy the core contract;
-- **high** — likely user-visible correctness, security, data, or required-behavior
-  failure;
-- **medium** — bounded reliability/maintainability failure or partial requirement
-  with a concrete impact;
-- **low** — real, localized issue worth correcting before completion.
-
-A smell heuristic alone is normally low or medium; raise it only when independent
-evidence demonstrates a more severe defect.
-
-## 5. Report without cross-axis reranking
-
-Return:
-
-```markdown
-## Review scope
-- Requested fixed point / resolved base: ...
-- Integration-base OID, when supplied: ...
-- Effective-integration merge method, tree/diff fingerprint, and artifact: ...
-- Final candidate identity: HEAD + tracked and in-scope untracked fingerprints ...
-- Reviewed: commits + staged + unstaged + untracked ...
-- Standards sources: ...
-- Spec source: ...
-- Report authority: conversation | PR | recommended repository path ...
-
-## Standards
-- Standards review-context identity: candidate + base + path scope + Standards authorities ...
-- Axis provenance: freshly reviewed at <candidate> | separated single-context inspection at <candidate> | carried forward from <candidate>; rationale ...
-### [severity] Short title
-- Location: path:line
-- Authority: standards-file:rule or "smell heuristic"
-- Evidence: changed behavior/hunk
-- Impact: concrete consequence
-- Correction: smallest credible fix
-
-## Spec
-- Spec review-context identity: candidate + base + path scope + Spec authorities ...
-- Axis provenance: freshly reviewed at <candidate> | separated single-context inspection at <candidate> | carried forward from <candidate>; rationale ...
-### [severity] Short title
-- Location: path:line
-- Requirement: spec-source:line or acceptance criterion
-- Evidence: observed mismatch
-- Impact: concrete consequence
-- Correction: smallest credible fix
-
-## Questions / limits
-- ...
-
-## Axis summary
-- Standards: N findings; worst severity ...
-- Spec: N findings; worst severity ... | Not evaluated ...
+```
+Review progress:
+- [ ] Review target identified (PR / branch diff / working tree / recent commits / in-conversation edits)
+- [ ] Intent gathered (PR description, commit messages, conversation context, or stated goal)
+- [ ] All changed files reviewed
+- [ ] Security swept (tenant isolation, authz, atomicity, retry, flow completeness, orphaned state, RLS self-recursion)
+- [ ] Performance swept (in-memory aggregation, fan-out, duplicate scans, period comparisons)
+- [ ] Consistency swept (enums, validation, business-rule duplication, contract alignment, schema↔code column-reference drift)
+- [ ] Blast radius traced for every modification (callers, sibling paths, downstream flows)
+- [ ] Findings logged with category, severity, file, line, suggestion
+- [ ] Overall summary written (counts, top issues, verdict)
 ```
 
-Order findings by severity, then by file, within each axis. Do not merge duplicate
-cross-axis observations, choose a single overall winner, or let one axis change
-the other's severity. If an axis has no findings, say `No findings after the
-checks above`; this means no supported finding was found, not proof of perfection.
+## What to look for
+
+### Code quality
+Clean, readable, maintainable code. Names that describe intent.
+
+### Security
+
+- **Injection / XSS / CSRF.**
+- **Tenant isolation.** Do operations on tenant-scoped resources include the org/company/team filter? Are privileged or unscoped code paths properly bounded? Can a user from one tenant read or affect another tenant's resources?
+- **Authorization gaps.** Are destructive operations (delete, revoke, disconnect, status change) guarded by ownership checks before executing?
+- **Information disclosure.** Do error responses leak stack traces, internal errors, or internal URLs? Is raw error detail returned to clients? Are dynamic values escaped before being rendered as markup?
+- **Atomicity.** Are security-critical state transitions (OAuth state consumption, lock claims) atomic? Or do they read-then-write with a TOCTOU window?
+- **Timeouts.** Do all external HTTP calls have explicit timeouts?
+- **Retry safety.** Are non-idempotent operations (writes, creates, side-effecting tool calls) retried only on connection-level errors — never on server errors?
+- **Stateless runtime assumptions.** Does the code rely on module-level state, in-memory queues, or background timers for durable state in a serverless/edge environment? These are lost between invocations. Does service-worker code make authenticated requests without explicit token management?
+- **Multi-step flow completeness.** Do flows spanning multiple requests / redirects / pages (auth, payment, invitation) have a handler at every redirect destination? Does every temp token / authorization code have a consuming endpoint? Do callbacks check authorization, membership, *and* invitation — not just the happy-path exchange?
+- **Orphaned state cleanup.** When an early step creates durable state (auth sessions, tokens, records) and a later step fails, is the early state rolled back? On password change, are other sessions invalidated? On feature disablement, are dependent records cleaned up?
+- **Source-of-truth verification.** Is auth checked against the actual provider (a real session/token validation call) — not proxies like cookie-name existence, header presence, or cached state? Does route protection verify assurance levels (post-MFA) and app-layer authorization (org membership, role)?
+- **RLS / policy self-recursion.** For any row-level-security or row-policy definition, does the `USING` / `WITH CHECK` clause query the *same table the policy protects* (directly, or transitively via a view)? Postgres throws `42P17 infinite recursion detected in policy for relation "<T>"` at query time, often only on the read path that triggers it — easy to ship undetected. The fix is to wrap the membership check in a `SECURITY DEFINER` helper function so the inner lookup bypasses RLS. **Also**: when adding a new query, RPC, or join that touches table T, scan T's *existing* policies for self-referencing `EXISTS (SELECT … FROM T …)` patterns even if T is not in this diff — the recursion only manifests when something queries T, so a clean new RPC can still detonate an old policy.
+
+### Performance
+
+- **In-memory aggregation.** Are analytics / reporting / dashboard endpoints loading large raw datasets into memory just to compute totals, counts, or groupings? Push aggregation to the data layer (using its native aggregation primitives) instead of materializing thousands of records. Fetching huge result sets to derive a summary is a critical perf bug.
+- **Duplicate scans.** Do multiple functions fetch the same data slice (same org, same date window) independently? Share one fetch or pre-aggregate.
+- **Partial vs. full period comparisons.** Are trend calculations comparing a partial (in-progress) period against a full (completed) prior period? Misleading metrics.
+- **Sequential fan-out.** Does one event trigger N sequential async operations in a loop? Use bounded concurrency / parallelism primitives instead of awaiting each call. Hoist invariants out of loops.
+
+### Testing
+Are tests adequate? Do they cover edge cases, error paths, and the new behavior introduced in this change?
+
+### Documentation
+Are non-obvious decisions, invariants, or workarounds documented where a future reader will need them?
+
+### Error handling
+Is failure handled, or punted upward without context?
+
+### Consistency
+
+- **Enum / constant alignment.** Do UI filter values, dropdown options, and status enums match what the backend actually writes? If a new status, type, or category was added in backend code, are all corresponding frontend lists updated?
+- **Data-source consistency.** Do different pages showing the same concept (e.g., "active users", "pending invitations") use the same filters and conditions, or do some include/exclude states differently?
+- **Backend → frontend contract.** When the backend returns pagination, sorting, or filtering metadata, does the frontend consume it? Are backend capabilities wired through to the UI, or do they get dropped at the boundary?
+- **Redundant event paths.** In real-time flows, does one logical event cause the same mutation twice? (e.g., server broadcasts a counter update *and* the client increments optimistically — double-counting.) Each metric needs exactly one source of truth.
+- **Validation consistency.** Do sibling endpoints (GET/POST/PATCH/DELETE on the same resource) use the same validation approach, or does one fall back to raw type assertions? Are validations semantically correct (e.g., hour values 0–23, not just two digits)?
+- **Single source of truth for business rules.** Is the same rule (password requirements, access criteria) implemented in multiple places (client indicator + server schema, frontend form + API validation)? Do they enforce identical constraints? Can the UI show "valid" while the API rejects?
+- **Mutual-exclusion / co-dependency.** Do schemas marking fields optional enforce that at least one of a mutually-exclusive group is present? (e.g., password OR an OAuth provider required — not both optional with no refinement.) Look for cross-field validation / refinement.
+- **Column-reference drift (schema ↔ code).** When client / server code names a column — `.select('a, b, last_message_at')`, `.eq('status', …)`, `.order('created_at')`, raw SQL strings, ORM field refs — does the column actually exist in the migration history? Grep the migrations for each referenced column name. A missing column produces a runtime `42703 column "X" does not exist` that unit tests typically miss (they mock the DB). Conversely: when a diff *adds* a column, is something on the other side reading it, or is it stranded? This catches the "client merged before the migration" and "migration merged but feature shipped without the column wired up" failure modes.
+
+### Blast radius (CRITICAL)
+
+The highest-impact bugs are not in the code that was changed — they are in the code that **should have been changed but wasn't**. For every modification:
+
+- What else calls or consumes the changed function, interface, or type? Are all callers updated?
+- What flows (user flows, background jobs, event handlers, scheduled tasks) does this code participate in? Does the change break any of them?
+- What other steps in the same flow assume the old behavior? Walk the pipeline forward and backward.
+- What error handlers, retry paths, and fallback logic carry assumptions from the old happy path that are now wrong?
+- What state, references, caches, or IDs become stale after this change?
+- Are there sibling code paths (tools, handlers, services) handling the same concern? Do they all implement the change consistently? (e.g., if one tool refreshes expired tokens, do *all* similar tools?)
+- **Flag any change where blast radius wasn't fully traced.**
+
+## Workflow
+
+1. **Identify the target** using the table above. If unclear, ask once.
+2. **Gather intent.** PR description + linked issues, commit messages, the user's stated goal, or the conversation thread that produced the code. Note what the change is *trying* to do — half of code review is checking whether the change actually accomplishes its goal.
+3. **Skim the changed-file list and line counts.** Identify the most-impacted files.
+4. **For each changed file, walk the diff** and apply the categories above. When reviewing in-conversation edits, re-read the file from disk — don't trust your memory of the patch.
+5. **Trace blast radius** for every meaningful change.
+6. **Log each issue** as a finding (format below).
+7. **End with an overall summary.**
+
+## Finding format
+
+Each finding:
+
+```markdown
+### [<severity>] <short title>
+
+- **Category:** Bug | Security | Performance | Style | Suggestion | Improvement
+- **File:** `path/to/file.ts:LINE`
+
+<description: what is wrong and why it matters>
+
+**Suggestion:**
+
+<actionable fix, with snippet if useful>
+
+\`\`\`ts
+// optional snippet
+\`\`\`
+```
+
+Fields:
+
+- `category`: `Bug` | `Security` | `Performance` | `Style` | `Suggestion` | `Improvement`
+- `severity`: `critical` | `high` | `medium` | `low` | `info`
+- `description`: self-contained Markdown prose
+- `suggestion`: actionable; optional but strongly preferred
+- `file_path`: relative to repo root
+- `line_number`: specific line if applicable
+- `code_snippet`: relevant snippet, if applicable
+
+### Examples
+
+```markdown
+### [critical] Missing tenant scope on resource listing
+
+- **Category:** Security
+- **File:** `path/to/listing-handler:LINE`
+
+The listing operation returns records for all tenants — it neither accepts nor applies a tenant identifier. Any authenticated user can read records belonging to any other tenant, a tenant-isolation breach.
+
+**Suggestion:**
+
+Require the caller to pass the tenant scope, resolved from the authenticated session at the request boundary — not deep inside callers, where it is easy to forget.
+```
+
+```markdown
+### [high] Sequential fan-out in notification broadcast
+
+- **Category:** Performance
+- **File:** `path/to/broadcast-handler:LINE`
+
+The handler iterates over recipients and awaits each external call serially. For a list of N recipients, this is ~N× slower than necessary and risks exceeding the function's wall-clock timeout.
+
+**Suggestion:**
+
+Use bounded parallelism — fire requests concurrently with a concurrency limit. Hoist invariants (template / payload construction) outside the loop so they aren't recomputed per recipient.
+```
+
+## Overall summary
+
+End every review with:
+
+- **Counts by severity** — `critical` / `high` / `medium` / `low` / `info`.
+- **Top must-fix items** — highest-severity findings, named explicitly. Include as many as truly warrant attention (could be one, could be several); don't pad to hit a count, don't truncate to fit one. Omit this line if there are no findings worth surfacing here.
+- **What's good (1–3 lines max).** A short, consolidated acknowledgement of what was done well — e.g. "Test scope is tight, the action-union pattern is consistent with the file, and the rename handler is symmetric with the existing upsert." One sentence is ideal; never a list of separate "positive findings."
+- **Verdict** — `approve` / `request changes` / `comment`.
+
+If the review surfaced **zero findings**, skip the counts table and the must-fix line. Lead directly with a 2–4 sentence summary of what the change does and what was done well, then state the verdict. Do not pad the response with empty sections or fabricated nits.

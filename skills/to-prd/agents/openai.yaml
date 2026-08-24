@@ -1,0 +1,4 @@
+interface:
+  display_name: "To PRD"
+  short_description: "Turn product inputs or existing behavior into a clear PRD"
+  default_prompt: "Use $to-prd to create a product requirements document from these inputs."

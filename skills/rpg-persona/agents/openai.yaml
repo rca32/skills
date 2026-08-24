@@ -1,0 +1,4 @@
+interface:
+  display_name: "RPG Persona"
+  short_description: "Practice a pitch against a skeptical coached buyer"
+  default_prompt: "Use $rpg-persona to roleplay a skeptical buyer and coach my responses."

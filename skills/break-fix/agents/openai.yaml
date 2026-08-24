@@ -1,0 +1,4 @@
+interface:
+  display_name: "Break Fix"
+  short_description: "Hunt running-app defects through adversarial user flows"
+  default_prompt: "Use $break-fix to run an authorized adversarial bug hunt against this non-production app."

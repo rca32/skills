@@ -1,4 +1,4 @@
 interface:
-  display_name: "Two-Axis Code Review"
-  short_description: "Run fresh two-axis reviews against standards and spec"
-  default_prompt: "Use $code-review with fresh candidate-scoped reviewers to assess the worktree against Standards and Spec."
+  display_name: "Code Review"
+  short_description: "Review complete changes for concrete defects and gaps"
+  default_prompt: "Use $code-review to review this complete change without editing it."
