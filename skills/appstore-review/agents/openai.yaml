@@ -1,4 +1,0 @@
-interface:
-  display_name: "App Store Review"
-  short_description: "Audit iOS apps against current Apple review rules"
-  default_prompt: "Use $appstore-review to audit this iOS app against the current App Store Review Guidelines."

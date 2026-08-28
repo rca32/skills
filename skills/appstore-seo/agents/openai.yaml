@@ -1,4 +1,0 @@
-interface:
-  display_name: "App Store SEO"
-  short_description: "Research and improve app-store discovery and conversion"
-  default_prompt: "Use $appstore-seo to audit and improve this app's store metadata and keyword strategy."
