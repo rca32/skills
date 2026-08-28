@@ -1,0 +1,8 @@
+[
+  {"query": "$bro Rewrite your previous answer like one human talking to another, without the jargon.", "should_trigger": true},
+  {"query": "Use $bro to say that last explanation more plainly.", "should_trigger": true},
+  {"query": "Can you simplify your previous answer?", "should_trigger": false},
+  {"query": "Translate your previous answer into Korean.", "should_trigger": false},
+  {"query": "Rewrite this customer email in a casual tone.", "should_trigger": false},
+  {"query": "Summarize the repository README for a new engineer.", "should_trigger": false}
+]

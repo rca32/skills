@@ -1,0 +1,10 @@
+[
+  {"query": "Scan this repository for avoidable O(n^2) loops and give me a ranked complexity report without changing files.", "should_trigger": true},
+  {"query": "Optimize the repeated linear lookup in src/catalog.ts to O(n), preserve ordering, and run the focused tests.", "should_trigger": true},
+  {"query": "Find N+1 queries and repeated scans across this service, but only report supported hotspots and verification risks.", "should_trigger": true},
+  {"query": "Our table rerenders every row after each keystroke. Analyze the rendering hot path and propose safe complexity improvements.", "should_trigger": true},
+  {"query": "The API became slow sometime last week and we do not know why. Reproduce the regression and diagnose its cause.", "should_trigger": false},
+  {"query": "Review this completed pull request against the repository standards; do not edit anything.", "should_trigger": false},
+  {"query": "Refactor these modules into a cleaner public interface and decide where the architectural seam belongs.", "should_trigger": false},
+  {"query": "Fix the failing pagination test. The failure started after commit 91a0c3f.", "should_trigger": false}
+]

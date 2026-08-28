@@ -12,9 +12,12 @@ permissions, and `agents/openai.yaml` metadata.
 | `appstore-review` | Read-only App Store guideline readiness audits using the current Apple rules. |
 | `appstore-seo` | App Store and Google Play metadata, keyword, creative, and Apple Ads planning. |
 | `break-fix` | Authorized adversarial testing of a running local/dev/staging app, with an optional fix loop. |
+| `bro` | Explicitly requested plain-language restatement of the previous response. |
 | `business-review` | Buyer personas, ICP selection, positioning, pricing, and product-experience critique. |
 | `code-review` | Read-only review of a PR, branch, commit range, or working-tree change. |
+| `complexity-optimizer` | Codebase complexity analysis and safe, behavior-preserving performance optimization. |
 | `create-tasks` | Deep repository-grounded engineering and QA task sets. |
+| `first-principles` | Explicit first-principles reframing of consequential product, engineering, or process decisions. |
 | `implement` | Codex-native investigate, clarify, plan, parallel build, test, review, and fix orchestration. |
 | `rpg-persona` | Skeptical buyer roleplay with coaching after each turn. |
 | `to-prd` | Forward or reverse-engineered product requirements documents. |

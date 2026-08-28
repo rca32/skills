@@ -1,0 +1,10 @@
+[
+  {"query": "Use $first-principles to challenge our assumption that every tenant needs a dedicated database before we commit to the migration.", "should_trigger": true},
+  {"query": "$first-principles Reframe whether we should build an internal workflow engine or keep the current queue-based design.", "should_trigger": true},
+  {"query": "Use $first-principles to separate facts, constraints, and assumptions behind requiring annual contracts for this product.", "should_trigger": true},
+  {"query": "Should we build this feature or buy a vendor product? Give me a recommendation.", "should_trigger": false},
+  {"query": "Diagnose why this worker intermittently drops jobs and fix the root cause.", "should_trigger": false},
+  {"query": "Design the module interface between billing and entitlements, then implement it.", "should_trigger": false},
+  {"query": "Optimize this nested loop from O(n squared) to O(n log n).", "should_trigger": false},
+  {"query": "Review the completed change against its specification and repository standards.", "should_trigger": false}
+]
