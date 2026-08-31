@@ -1,0 +1,50 @@
+[
+  {
+    "query": "Turn docs/prd/team-workspaces.md into a small set of implementation-ready engineering and QA tasks, and save them under docs/tasks/.",
+    "should_trigger": true
+  },
+  {
+    "query": "Use $create-tasks to decompose the approved checkout brief into repository-grounded tasks with dependencies and acceptance criteria.",
+    "should_trigger": true
+  },
+  {
+    "query": "Task 001 in docs/tasks/checkout-redesign/INDEX.md is complete; unit, integration, and QA checks all passed. Record the evidence and update the delivery progress.",
+    "should_trigger": true
+  },
+  {
+    "query": "Task 002 in the saved create-tasks index is blocked by the unavailable sandbox API. Mark it blocked without changing any other task rows.",
+    "should_trigger": true
+  },
+  {
+    "query": "docs/tasks/billing/INDEX.md already has an uncommitted status edit from a teammate. Preserve it and mark only task 001 In Progress.",
+    "should_trigger": true
+  },
+  {
+    "query": "The previous progress update changed task 003 to Done but left the summary count stale. Reconcile the saved task index and verify the Done count before reporting success.",
+    "should_trigger": true
+  },
+  {
+    "query": "Another writer updated task 004 while I was working. Re-read the saved task index and record task 002 as Blocked only if you can preserve the concurrent change.",
+    "should_trigger": true
+  },
+  {
+    "query": "Task 003 has code changes but its QA check still fails. Update the saved create-tasks index to reflect its actual delivery state, not Done.",
+    "should_trigger": true
+  },
+  {
+    "query": "Implement every task in docs/tasks/checkout-redesign, run the test suite, and fix failures until it passes.",
+    "should_trigger": false
+  },
+  {
+    "query": "Update our Jira sprint board: assign the payments tickets to Mina and move them to the next sprint.",
+    "should_trigger": false
+  },
+  {
+    "query": "Task 001 might be mostly done, but I have not run the acceptance tests yet. Just tell me what remains; do not edit files.",
+    "should_trigger": false
+  },
+  {
+    "query": "Review the current pull request for correctness and security issues, but do not modify it.",
+    "should_trigger": false
+  }
+]

@@ -1,6 +1,6 @@
 ---
 name: create-tasks
-description: Turn an approved PRD, brief, ticket, or conversation into a small set of repository-grounded, end-to-end engineering and QA tasks with dependencies, implementation anchors, tests, and acceptance criteria. Use when asked to create implementation tasks or decompose settled work. Do not invent unresolved product or architecture decisions; save task files only when requested.
+description: Turn an approved PRD, brief, ticket, or conversation into a small set of repository-grounded, end-to-end engineering and QA tasks with dependencies, implementation anchors, tests, and acceptance criteria. Use when asked to create implementation tasks or decompose settled work, and when explicitly asked to write a delivery-status change to a task index created by this skill. Do not use for task implementation, unrelated trackers, or read-only progress reports; save or update task files only when requested.
 ---
 
 # Task authoring
@@ -47,7 +47,8 @@ When multiple inputs are present, **always combine them** — never silently dro
 14. **Right-size each task.** A small UI tweak gets a tight task; a multi-step migration gets a longer one. Each section should be as long as it needs to be — no more. Don't pad sections to look complete; brevity is fine when a section genuinely has little to say.
 15. **Match the language of the inputs.** Write the tasks in the language of the user's source materials (PRD, conversation, provided files), unless the user explicitly requests otherwise.
 16. **Persist only with authorization.** When saving is requested, write a master `INDEX.md` plus one Markdown file per task under `docs/tasks/<feature-slug>/`. Create the folder if needed. If a task file with the same slug exists, suffix it with today's date in `-YYYY-MM-DD` form to avoid clobbering.
-17. **Finish completely.** Do not stop after partial output. Generate every task in the confirmed plan before reporting back.
+17. **Track delivery in one place.** For a saved task set, `INDEX.md` is the canonical delivery-progress record; do not duplicate mutable status in individual task files or create a separate `PROGRESS.md`. Initialize every task as `Pending`. Change progress later only when the user explicitly asks, using the status and evidence rules in the `INDEX.md` template.
+18. **Finish completely.** Do not stop after partial output. Generate every task in the confirmed plan before reporting back.
 
 ## Repository context analysis
 
@@ -75,7 +76,7 @@ Batch independent reads / greps / file lookups in parallel. If the codebase is l
 5. **Ask clarifying questions** — at most ~8–10, grouped by topic, in one structured pass. Wait for answers before drafting. Stop on unresolved material decisions; otherwise proceed with explicit accepted assumptions in each affected task's *Open Questions* section.
 6. **Plan the task list.** Output a numbered plan with each task's title (with prefix), one-line scope, and any obvious dependencies. Confirm with the user before generating files.
 7. **Generate one task file at a time** using the task template below. Every section appears; non-applicable ones use the canonical `Not Applicable — <reason>` line. Verify each task is genuinely end-to-end before moving to the next.
-8. **Produce the master index** that lists every task, its prefix, scope, and dependencies in execution order. Write `INDEX.md` only when persistence was requested.
+8. **Produce the master index** that lists every task, its prefix, scope, dependencies, and initial `Pending` status in execution order. Write `INDEX.md` only when persistence was requested; otherwise the conversational `Tasks progress` checklist is the only progress record.
 9. **Self-check** every task against the checklist below before reporting.
 10. **Report** the suggested execution order and open questions. If persistence was requested, also report the saved folder and file list.
 
@@ -101,7 +102,7 @@ Tasks progress:
 - [ ] Design specifications included where UI/UX is in scope
 - [ ] Images associated with the tasks they inform
 - [ ] No time / effort / story-point / staffing estimates
-- [ ] Master index generated with execution order
+- [ ] Master index generated with execution order and all delivery statuses initialized to Pending
 - [ ] Saved under docs/tasks/<feature-slug>/ only if requested
 - [ ] Summary reported back to the user
 ```
@@ -172,7 +173,7 @@ Confirm or revise before I generate the task files.
 
 ## Task template
 
-Each task is its own file: `docs/tasks/<feature-slug>/<NNN>-<kebab-title>.md`, where `<NNN>` is a zero-padded index (`001`, `002`, …) reflecting execution order.
+Each task is its own file: `docs/tasks/<feature-slug>/<NNN>-<kebab-title>.md`, where `<NNN>` is a zero-padded index (`001`, `002`, …) reflecting execution order. Do not add a mutable status field here; delivery status lives only in `INDEX.md` so the task set cannot drift between two sources of truth.
 
 ```markdown
 # [<Prefix>] <Task Title>
@@ -342,7 +343,24 @@ Anything still unresolved at write time (assumptions made because the user decli
 
 ## INDEX.md template
 
-Save as `docs/tasks/<feature-slug>/INDEX.md`. This is the single entry point for the team.
+Save as `docs/tasks/<feature-slug>/INDEX.md`. This is the single entry point for the team and the canonical delivery-progress record. Do not create a separate `PROGRESS.md` or repeat mutable status in the task files.
+
+Use exactly these statuses:
+
+- `Pending` — implementation has not started, including work waiting on a dependency.
+- `In Progress` — implementation or its required verification has started and is not complete.
+- `Blocked` — work cannot proceed; put the concise blocker and required resolution in `Evidence / blocker`.
+- `Done` — all acceptance criteria and required automated and manual checks are satisfied; put the supporting test command/result, review, or other durable reference in `Evidence / blocker`.
+
+At initial task creation, set every row to `Pending`, `Progress` to `0 / <N> done`, and `Last updated` to the creation date. A task file's existence is not evidence that implementation has started or finished.
+
+When the user later explicitly asks to record delivery progress:
+
+1. Inspect repository status and the current diff for `INDEX.md`, then re-read the file immediately before editing it. Treat pre-existing edits as another writer's work and preserve them.
+2. Update only the intended task rows, `Progress`, and `Last updated` in one edit; preserve the task specifications and unrelated rows.
+3. Do not infer `Done` from a claim of partial implementation. Require evidence that the task's acceptance criteria and required checks are complete; otherwise use `In Progress` or `Blocked` and say what remains.
+4. If another writer changed the same row or the available evidence conflicts, stop and report the conflict instead of overwriting it. Changes to different rows may be merged while preserving both writers' updates.
+5. Re-read the result and verify that `Progress` equals the number of `Done` rows and that every intended row has its evidence or blocker. If the edit was only partially applied, repair the index before reporting success.
 
 ```markdown
 # Tasks — <Feature Name>
@@ -352,16 +370,18 @@ Save as `docs/tasks/<feature-slug>/INDEX.md`. This is the single entry point for
 | Source PRD / Brief | <relative path or link, or "Not Applicable"> |
 | Date | <YYYY-MM-DD> |
 | Total tasks | <N> |
+| Progress | 0 / <N> done |
+| Last updated | <YYYY-MM-DD> |
 
 ## Execution order
 <e.g. 001 → 002 → (003 + 004 in parallel) → 005>
 
 ## Tasks
-| # | Title | Layers | Depends on | File |
-| --- | --- | --- | --- | --- |
-| 001 | [<Prefix>] <Title> | <e.g. DB, API, Web> | None | [001-<slug>.md](./001-<slug>.md) |
-| 002 | [<Prefix>] <Title> | … | 001 | [002-<slug>.md](./002-<slug>.md) |
-| … | … | … | … | … |
+| # | Status | Title | Layers | Depends on | Evidence / blocker | File |
+| --- | --- | --- | --- | --- | --- | --- |
+| 001 | Pending | [<Prefix>] <Title> | <e.g. DB, API, Web> | None | — | [001-<slug>.md](./001-<slug>.md) |
+| 002 | Pending | [<Prefix>] <Title> | … | 001 | — | [002-<slug>.md](./002-<slug>.md) |
+| … | … | … | … | … | … | … |
 
 ## Cross-task notes
 - **Shared assumptions:** …
@@ -432,6 +452,7 @@ Authenticated shoppers abandon carts after distractions (tab close, notification
 After delivering, reply with:
 
 - **Saved folder** — `docs/tasks/<feature-slug>/` and the file list when persistence was requested; otherwise omit this item.
+- **Initial delivery progress** — `0 / <N> done; all tasks Pending` when persistence was requested; otherwise omit this item.
 - **Suggested execution order** — one line.
 - **Open questions** — any unresolved items the user still needs to decide before delivery starts.
 - **Suggested next step** — when relevant, and if the `code-review` skill is also installed, recommend running it against each task's PR as work lands; if the `to-prd` skill is installed and the source PRD has gaps the tasks surfaced, recommend tightening the PRD before the next task set.
