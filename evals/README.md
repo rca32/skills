@@ -13,6 +13,10 @@ Trigger eval sets pair realistic requests with whether a skill should govern the
 
 Use a realistic disposable repository for `--cwd`; selection depends on repository context.
 
+The harness defaults to GPT-6 Astra (`gpt-6-astra`) and passes the model explicitly
+to Codex, including when `--cwd` points outside this repository. Use `--model` to
+select another model for both candidate and baseline runs.
+
 ```sh
 python3 evals/trigger_race.py \
   --skill skills/implement \

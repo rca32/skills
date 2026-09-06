@@ -367,7 +367,10 @@ def main():
     parser.add_argument("--cwd", default=".", help="Realistic disposable repository")
     parser.add_argument("--runs", type=int, default=3, help="Runs per query")
     parser.add_argument("--workers", type=int, default=3, help="Concurrent Codex runs")
-    parser.add_argument("--model", help="Optional Codex model override")
+    parser.add_argument(
+        "--model", default="gpt-6-astra",
+        help="Codex model (default: gpt-6-astra)",
+    )
     parser.add_argument("--timeout", type=int, default=120, help="Per-run timeout seconds")
     parser.add_argument("--json", dest="json_output", help="Write result JSON here")
     args = parser.parse_args()
