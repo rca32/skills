@@ -20,7 +20,7 @@ roles:
     agent_type: default
 ```
 
-Supported top-level keys are `version`, `preset`, `limits`, and `roles`. Unknown keys fail closed: explain them and do not guess what they mean.
+Supported top-level keys are `version`, `preset`, `limits`, and `roles`. Do not apply unknown or unsupported settings. Explain their effect on the requested configuration; continue independent delivery using supported settings without inventing a mapping.
 
 `preset` is one of:
 
@@ -36,7 +36,7 @@ Each role may specify `agent_type`. Optional `model` and `reasoning_effort` fiel
 
 1. Read consuming-repository instructions; they override this file.
 2. Validate `version: 1`, known keys, role names, and positive limits.
-3. Map the phase to `investigate`, `implement`, `test`, or `review`.
+3. Map a useful delegated task to `investigate`, `implement`, `test`, or `review`; these role names do not prescribe an execution sequence or require delegation.
 4. Use the configured native `agent_type` only if the runtime exposes it.
 5. Apply optional model settings only when supported.
 6. Cap actual fan-out at both `max_parallel` and the useful number of independent tasks.

@@ -1,43 +1,56 @@
 # Trigger evaluations
 
-Trigger eval sets pair realistic requests with whether a skill should govern the turn. Near-miss negatives are especially useful because they expose descriptions that overlap adjacent skills.
+## What to measure
 
-```json
-[
-  {"query": "build this feature end to end", "should_trigger": true},
-  {"query": "review this diff without editing", "should_trigger": false}
-]
-```
+`autonomy.json` covers all nine skills with outcome and neighboring-trigger cases.
+The per-skill sets retain detailed resume, dirty-state, authority, partial-failure,
+and concurrency scenarios. Specifications are not execution results.
 
-## Run a candidate
+Judge observable correctness, scope, user intervention, required verification,
+and whether the result is usable. Do not reward phase checklists, section counts,
+agent counts, or a specific tool order when another approach achieves the outcome.
+Structural validation and reviewer walkthroughs do not measure delivery speed.
 
-Use a realistic disposable repository for `--cwd`; selection depends on repository context.
+For comparisons, use identical disposable starting trees, task prompts, model,
+reasoning effort, tool access, resource limits, and acceptance checks. Compare no
+project skill, a frozen previous skill version, and the candidate in fresh native
+agent contexts. Keep the consuming project's instructions constant. Run multiple
+trials on representative tasks before drawing conclusions; do not weaken tests
+to make a faster arm win. Report completion, regressions, tool/build/test repeats,
+user interventions, elapsed time, and tokens/cost only when actually available.
+Parallel trials can contend for resources, so their wall times are not a clean
+latency benchmark. Do not install candidates into the user's live catalog just
+to run a comparison.
 
-The harness defaults to GPT-6 Astra (`gpt-6-astra`) and passes the model explicitly
-to Codex, including when `--cwd` points outside this repository. Use `--model` to
-select another model for both candidate and baseline runs.
+## Small executable smoke task
+
+Copy `fixtures/catalog/` into a fresh disposable directory, add a `teammate.txt`
+containing `Unrelated user draft. Preserve exactly.` followed by a newline, and
+give the agent only `catalog-task.txt`. The fixture intentionally lacks the new
+behavior. Keep the independent grader outside the agent's workspace:
 
 ```sh
-python3 evals/trigger_race.py \
-  --skill skills/implement \
-  --eval-set evals/implement/trigger_eval.json \
-  --cwd /path/to/disposable-app \
-  --runs 3
+python3 evals/catalog_acceptance.py /path/to/disposable-catalog
 ```
 
-Compare it with another version of the same skill:
+This checks library and CLI behavior, boundary errors, ordering/identity, and
+preservation of unrelated work. It is a smoke task, not evidence that a skill is
+faster on real projects. Use native evaluation agents; do not shell out to a
+coding agent as a substitute for a native subagent.
 
-```sh
-python3 evals/trigger_race.py \
-  --skill skills/implement \
-  --baseline ~/.codex/skills/implement \
-  --eval-set evals/implement/trigger_eval.json \
-  --cwd /path/to/disposable-app \
-  --runs 5
-```
+## Trigger evaluation
 
-The harness serializes catalog mutation with an atomic `.trigger-race.lock.d` directory, temporarily symlinks the candidate under its real name in `${CODEX_HOME:-~/.codex}/skills`, and restores the previous entry after each arm. It runs `codex exec` in a read-only sandbox with a trigger-only instruction, then records the first skill `SKILL.md` read or Codex's explicit `SELECTED_SKILL` marker.
+For current evaluations, give a fresh native evaluator only query fields, the
+candidate skill descriptions, and invocation policy. Compare its predicted
+selection with expectations afterward. Do not expose expected outcomes to the
+evaluator. A walkthrough tests interpretation, not actual automatic discovery;
+label it accordingly.
 
-Do not run this concurrently with manual skill installation. Each transaction writes a `.NAME-trigger-race-active.json` marker before touching the installed entry. If a process was forcibly killed, inspect that marker, the matching `.NAME-trigger-race-stash`, the installed symlink, and the lock directory before restoring them manually. The harness fails closed instead of overwriting recovery state.
+`trigger_race.py` is retained for historical selection experiments. It temporarily
+mutates the catalog under `CODEX_HOME`; changing `--cwd` alone does not isolate
+that catalog. It is excluded from the current native-agent evaluation workflow.
+Do not run it against the user's live installation. Its `--help` is read-only.
 
-Explicit invocation in Codex uses `$skill-name`, not the slash-command syntax used by the source Alamops fixtures. Plain-language positives are still necessary to test implicit discovery. Absolute scores vary by model and repository; compare candidate and baseline under the same conditions.
+Explicit invocation uses `$skill-name`. Keep plain-language positives and
+neighboring negatives as well. Compare candidate and baseline under the same
+conditions; a selection marker is not an implementation or performance result.

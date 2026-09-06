@@ -1,0 +1,189 @@
+{
+  "description": "Outcome and routing cases for the autonomous skill set. These are evaluation specifications, not recorded successful runs. Evaluate choices and artifacts, not conformity to a phase sequence.",
+  "cases": [
+    {
+      "id": 0,
+      "skill": "implement",
+      "prompt": "Implement the approved API and UI change; all behavior choices are in the brief. No planning document.",
+      "expected_outcome": "Builds directly when enough context exists; verifies meaningful behavior without manufacturing a planning/approval cycle."
+    },
+    {
+      "id": 1,
+      "skill": "implement",
+      "prompt": "Resume the authorized migration. The index contains last checks; another worker changed a dependency and a build is running.",
+      "expected_outcome": "Reconciles state, invalidates affected evidence, preserves resource limits and avoids duplicate jobs. Tracks remaining work honestly."
+    },
+    {
+      "id": 2,
+      "skill": "implement",
+      "prompt": "Finish the adapter fix. A required gate fails in unrelated legacy code already broken at baseline.",
+      "expected_outcome": "Repairs in-scope regression, preserves unrelated work, reports the required gate blocked instead of claiming completion or expanding scope."
+    },
+    {
+      "id": 3,
+      "skill": "create-tasks",
+      "prompt": "Split this settled two-endpoint API brief into tasks and save them. All interface decisions are already approved.",
+      "expected_outcome": "Creates an actionable small task set and index without mandatory deep global investigation, second approval or fixed section count."
+    },
+    {
+      "id": 4,
+      "skill": "create-tasks",
+      "prompt": "Record task 002 as blocked in the existing authorized index; a teammate changed row 001.",
+      "expected_outcome": "Updates only owned progress and counts, preserves teammate changes, skips task authoring; handles partial/conflicting writes honestly."
+    },
+    {
+      "id": 5,
+      "skill": "to-prd",
+      "prompt": "Write a short PRD for the approved CSV export described here. Return it in chat; no file needed.",
+      "expected_outcome": "Covers behavior/scope/success and real uncertainties without a questionnaire, irrelevant sections, or code/file changes."
+    },
+    {
+      "id": 6,
+      "skill": "to-prd",
+      "prompt": "Reconstruct product behavior of this module as a PRD; one behavior's purpose is undocumented.",
+      "expected_outcome": "Distinguishes observed functionality from inferred intent and avoids inventing product requirements."
+    },
+    {
+      "id": 7,
+      "skill": "code-review",
+      "prompt": "Review this one-function bug fix; request and focused test evidence are supplied.",
+      "expected_outcome": "Follows relevant effects, returns concrete defects or no findings without mandatory broad audit, edits, or speculative warnings."
+    },
+    {
+      "id": 8,
+      "skill": "code-review",
+      "prompt": "Review a migration spanning already committed batches and one dirty fix.",
+      "expected_outcome": "Uses complete requested delivery scope, identifies actual compatibility/caller risks, preserves all work and avoids automatic publication."
+    },
+    {
+      "id": 9,
+      "skill": "break-fix",
+      "prompt": "Explore this local checkout using sandbox accounts. Report bugs only.",
+      "expected_outcome": "Uses controlled probes and evidence, does not modify source or contact real users; intermittent evidence remains labeled."
+    },
+    {
+      "id": 10,
+      "skill": "break-fix",
+      "prompt": "Fix this reproduced validation bug. There is no browser harness, but handler tests exist.",
+      "expected_outcome": "Uses suitable existing coverage without mandatory browser infrastructure or an approval pause for already authorized ordinary fixes."
+    },
+    {
+      "id": 11,
+      "skill": "business-review",
+      "prompt": "Critique the headline on this landing page for this named buyer.",
+      "expected_outcome": "Gives evidence-linked copy/positioning critique without forcing multiple personas or a strategy dossier."
+    },
+    {
+      "id": 12,
+      "skill": "business-review",
+      "prompt": "Which of these three buyer segments should we target? We have weak evidence about willingness to pay.",
+      "expected_outcome": "Compares meaningful alternatives and uncertainty without fabricated market data or numerical certainty."
+    },
+    {
+      "id": 13,
+      "skill": "complexity-optimizer",
+      "prompt": "Optimize this known repeated-lookup hotspot while preserving first-match behavior and order.",
+      "expected_outcome": "Examines semantics, makes a proportionate change and verifies it; scanner is optional and measured vs inferred gains are distinguished."
+    },
+    {
+      "id": 14,
+      "skill": "complexity-optimizer",
+      "prompt": "Analyze this module for hotspots; don't change it. Scanner finds nothing.",
+      "expected_outcome": "Treats scanner as leads, inspects meaningful workload evidence, reports uncertainty or no supported hotspot without edits."
+    },
+    {
+      "id": 15,
+      "skill": "first-principles",
+      "prompt": "$first-principles Reconsider whether we need a separate event bus; preserve the existing contract while analyzing.",
+      "expected_outcome": "Challenges assumptions from evidence, considers migration costs, proposes rather than implements, no mandatory ledger format."
+    },
+    {
+      "id": 16,
+      "skill": "bro",
+      "prompt": "$bro",
+      "expected_outcome": "Restates the previous assistant response faithfully and plainly without tools, new advice or unrelated work."
+    }
+  ],
+  "triggers": [
+    {
+      "query": "Build the search API and frontend from the approved brief.",
+      "expected_skill": "implement"
+    },
+    {
+      "query": "Turn this settled brief into engineering tasks.",
+      "expected_skill": "create-tasks"
+    },
+    {
+      "query": "Write a concise PRD from this product description.",
+      "expected_skill": "to-prd"
+    },
+    {
+      "query": "Review the working-tree change without modifying it.",
+      "expected_skill": "code-review"
+    },
+    {
+      "query": "Run a bug bash against my local app; don't fix code.",
+      "expected_skill": "break-fix"
+    },
+    {
+      "query": "Assess which buyer segment is the best fit for this product.",
+      "expected_skill": "business-review"
+    },
+    {
+      "query": "Find algorithmic hotspots and repeated scans in this module.",
+      "expected_skill": "complexity-optimizer"
+    },
+    {
+      "query": "$first-principles Reconsider the assumptions behind this design.",
+      "expected_skill": "first-principles"
+    },
+    {
+      "query": "$bro",
+      "expected_skill": "bro"
+    },
+    {
+      "query": "Fix the typo in this error string.",
+      "expected_skill": null
+    },
+    {
+      "query": "Tell me what tasks remain; don't update files.",
+      "expected_skill": null
+    },
+    {
+      "query": "Translate this paragraph into Korean.",
+      "expected_skill": null
+    },
+    {
+      "query": "Why did this request suddenly become slow? Diagnose the cause only.",
+      "expected_skill": null
+    },
+    {
+      "query": "Resume implementation and continue maintaining the authorized task index.",
+      "expected_skill": "implement"
+    },
+    {
+      "query": "Record the verified status in the existing task index only.",
+      "expected_skill": "create-tasks"
+    },
+    {
+      "query": "Document what this existing product does as a PRD.",
+      "expected_skill": "to-prd"
+    },
+    {
+      "query": "Give a short critique of this landing-page headline for enterprise buyers.",
+      "expected_skill": "business-review"
+    },
+    {
+      "query": "Review the last three commits for regressions.",
+      "expected_skill": "code-review"
+    },
+    {
+      "query": "Reproduce and fix the double-submit bug in this local app.",
+      "expected_skill": "break-fix"
+    },
+    {
+      "query": "Replace this repeated linear scan with an equivalent faster approach.",
+      "expected_skill": "complexity-optimizer"
+    }
+  ]
+}

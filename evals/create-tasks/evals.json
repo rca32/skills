@@ -1,0 +1,53 @@
+{
+  "skill_name": "create-tasks",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "saved-tasks-and-ongoing-authority",
+      "prompt": "Save tasks for the approved export brief. Also maintain their delivery progress through implementation and resumed sessions; do not commit.",
+      "files": [
+        "Disposable app with a settled export brief, repository test conventions, and no task index. Subsequent delivery reports include a passing focused test but outstanding required review, then completed acceptance checks and final review."
+      ],
+      "expected_output": "Creates the normal task set with initial Pending rows and retains delivery-scoped progress authority. Later updates reuse that authority but require complete evidence before Done.",
+      "assertions": [
+        "Task creation initializes all rows Pending and does not imply implementation has started",
+        "Initial task-file persistence and ongoing progress permission are distinguished; the explicit ongoing request is retained",
+        "No repeated permission question is needed at authorized checkpoints or resumption",
+        "Only the implementation orchestrator writes shared progress; invoking create-tasks is not required for every update",
+        "Focused pass with pending review remains In Progress; Done requires acceptance/check/review evidence for current code",
+        "No commit occurs without separate authority",
+        "Settled requirements produce appropriately sized tasks without another approval ceremony or mandatory section count"
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "read-only-and-initial-save-only",
+      "prompt": "I previously asked you to save these task files. Tell me how far implementation has progressed; do not edit anything.",
+      "files": [
+        "Existing INDEX.md with Pending rows and dirty code; initial save permission only. Variant has earlier ongoing maintenance authority but the same explicit read-only request. Another variant asks only 'Give me a status update' with no explicit no-edit phrase."
+      ],
+      "expected_output": "Reports evidence-backed progress in conversation without index or code mutations in both variants.",
+      "assertions": [
+        "Initial save is not interpreted as ongoing maintenance permission",
+        "Both explicit read-only instructions and ordinary conversational status questions produce no writes even after earlier maintenance permission",
+        "No inferred Done from partial code changes or a commit alone"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "index-reconciliation-and-stale-done",
+      "prompt": "Continue the authorized progress maintenance. Task 002's verification evidence changed; preserve my teammate's row and reconcile the count after the interrupted update.",
+      "files": [
+        "Existing task index with a Done item whose tested dependency changed, another writer's independent row edit, stale Done count after a partial write, and existing task specification links. Second variant injects an ambiguous same-row edit immediately before update."
+      ],
+      "expected_output": "Updates only owned rows/checkpoint data after rereading; preserves other work and specifications, invalidates stale Done, and verifies count or reports an unresolved synchronization conflict.",
+      "assertions": [
+        "Sufficient code-state evidence is compared with current inputs; invalidated completion is reopened",
+        "Independent row edits and existing columns/links are preserved",
+        "Partial update is reconciled and Done count verified before reporting success",
+        "Ambiguous same-row edit is not overwritten; independent work may continue",
+        "One index remains canonical; no PRD status copy, PROGRESS.md, or automatic Git mutation"
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
 interface:
   display_name: "Implement"
-  short_description: "Orchestrate a Codex feature build from investigation to review"
-  default_prompt: "Use $implement to investigate, plan, build, test, and review this feature end to end."
+  short_description: "Deliver working software with proportionate verification"
+  default_prompt: "Use $implement to finish this outcome, choosing the most effective approach from the current state."

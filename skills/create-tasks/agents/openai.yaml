@@ -1,4 +1,4 @@
 interface:
   display_name: "Create Tasks"
-  short_description: "Create deep repository-grounded engineering task sets"
+  short_description: "Turn settled requirements into actionable tasks"
   default_prompt: "Use $create-tasks to turn this approved product brief into repository-grounded engineering tasks."

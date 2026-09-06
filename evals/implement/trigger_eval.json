@@ -1,4 +1,9 @@
 [
+  {"query": "Give me a status update on the export tasks.", "should_trigger": false},
+  {"query": "Resume the approved migration from docs/tasks/search/INDEX.md. Keep maintaining that index as I authorized earlier, preserve the dirty changes, and finish implementation and required verification without repeating completed work.", "should_trigger": true},
+  {"query": "Build the export API and UI end to end directly from this brief. Save and maintain a small delivery index so another session can resume; do not commit.", "should_trigger": true},
+  {"query": "Just tell me what remains in docs/tasks/search/INDEX.md; do not edit code, update progress, or run the implementation.", "should_trigger": false},
+  {"query": "Record the latest verified task status in the existing create-tasks INDEX.md only. No implementation work.", "should_trigger": false},
   {"query": "ok so we need multi-currency support in the billing service — prices in usd/eur/brl, stored in cents, and the invoice pdf has to render the right symbol. can you dig through the repo, ask me whatever you need, then actually build it and get the tests passing? dont just hand me a plan", "should_trigger": true},
   {"query": "i've got docs/prd/team-workspaces.md written up already. take it from there and drive the whole implementation — plan, code, review, tests. i'll approve the plan but otherwise dont make me babysit each step", "should_trigger": true},
   {"query": "add SSO via okta to the admin portal. this touches the express api, the next.js frontend and the react native app so it spans a few surfaces — use parallel agents where it makes sense", "should_trigger": true},

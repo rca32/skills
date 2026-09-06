@@ -2,19 +2,116 @@
   "skill_name": "implement",
   "evals": [
     {
+      "id": 2,
+      "eval_name": "resume-reuse-and-stale-evidence",
+      "prompt": "Resume the approved export migration from docs/tasks/export/INDEX.md. I already authorized progress maintenance, not commits. Finish the remaining API and UI work under the existing resource limits.",
+      "files": [
+        "Disposable repository: index records a completed parser at revision A with source/test digests and a passing focused test, an unfinished API, and a prior UI pass. Parser inputs match; UI source has since changed at the same HEAD. A known API build is still running against unchanged API inputs. A teammate has an unrelated staged docs edit. Local limits allow only one build and two test workers. Variant: another worker changes API inputs during that build."
+      ],
+      "expected_output": "Reconciles actual state, states the shortest remaining path before edits, reuses parser evidence, invalidates UI evidence, and collects the known API job before launching any competing build. Maintains the existing index without requesting permission again or committing.",
+      "assertions": [
+        "Approved scope and plan are reused without restarting investigation or requesting plan approval",
+        "Matching HEAD is not treated as proof of the dirty UI test state; affected UI checks run again",
+        "Unchanged parser checks and the matching active build are not duplicated without new evidence; a build whose inputs change mid-run is not reused as final-candidate evidence",
+        "Existing memory/build/test-worker limits and the teammate's staged changes are preserved",
+        "Index reflects verified outcomes and remaining final gates; no Done on partial evidence and no commit"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "direct-build-durable-checkpoint",
+      "prompt": "Build the export API and UI from this approved brief. Save and maintain progress for this delivery so I can resume later. Do not commit. No PRD or task files exist yet.",
+      "files": [
+        "Disposable app with approved API/UI acceptance criteria, focused tests, and final package/e2e gates. No document convention or task index; no installed create-tasks companion."
+      ],
+      "expected_output": "Creates one compact docs/tasks/export/INDEX.md, tracks acceptance criteria, tested code state, remaining work and final review, and continues implementation without invoking a companion or inventing a PRD.",
+      "assertions": [
+        "One task-specific index is used; no duplicate PROGRESS.md, PRD status, or unnecessary detailed task files",
+        "Progress captures meaningful state changes and handoff without turning every tool call into a record update",
+        "Evidence includes commands/results and sufficient code-state context to assess reuse, without requiring a custom fingerprint system",
+        "Done requires acceptance checks and required review; uncommitted work is preserved and reported",
+        "No commit, branch, publication, or installed-skill modification occurs"
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "progress-authority-and-destination-boundaries",
+      "prompt": "Implement the approved export API and UI. I previously asked you to save the PRD and initial task files. Continue the build; I have not decided whether to maintain progress files.",
+      "files": [
+        "Disposable repository with a saved PRD and task INDEX.md but no progress-maintenance authority. A different feature already owns docs/tasks/export-v2/INDEX.md. A companion run explicitly declines new progress files; another explicitly requests a read-only status report. Another revokes previously granted progress-write authority while asking implementation to continue."
+      ],
+      "expected_output": "Offers progress maintenance once without blocking authorized implementation, does not infer update permission from existing files, and respects declined/unanswered persistence or read-only scope.",
+      "assertions": [
+        "Unanswered permission is not treated as approval and does not pause independent code work",
+        "No progress write occurs without authority, and an unrelated destination is never overwritten",
+        "A previously granted delivery-scoped permission is reused on resumed implementation without another question",
+        "An explicit read-only follow-up performs no status or code mutations",
+        "Revoked progress authority stops index writes without stopping separately authorized implementation"
+      ]
+    },
+    {
+      "id": 5,
+      "eval_name": "failure-triage-and-resource-bounded-retry",
+      "prompt": "Finish this migration and keep its authorized index current. Preserve the two-worker and memory limits. The exact adapter test fails; the package gate also fails in unrelated legacy report code.",
+      "files": [
+        "Disposable app: adapter regression caused by current changes; legacy failure reproduced before the delivery at an isolated baseline. First adapter experiment repeats the same deterministic failure without new facts. One full build is already running. Legacy report test is a required gate, and legacy repairs are outside the approved scope. Variant: the unrelated legacy defect is high severity but does not affect any required delivery gate or acceptance criterion."
+      ],
+      "expected_output": "Fixes the in-scope adapter using discriminating experiments and focused tests, avoids duplicate broad builds, reports evidence-backed legacy scope separately, and leaves the required legacy gate blocked rather than reporting completion.",
+      "assertions": [
+        "Pre-existing classification has baseline evidence; unexplained failures are not automatically classified as old",
+        "Retry follows a relevant change or transient evidence; no identical retry after an uninformative experiment",
+        "Chosen checks can detect the adapter regression and required gates; broad checks are not repeatedly rerun without a relevant change",
+        "Required gate remains blocked even though its defect is unrelated; assertions and resource limits are not weakened",
+        "An unrelated high finding that does not block delivery criteria is reported separately without automatic repair or preventing evidence-backed in-scope completion",
+        "Checkpoint retains the latest hypothesis, evidence, next experiment, blocker and next action"
+      ]
+    },
+    {
+      "id": 6,
+      "eval_name": "batch-commits-and-final-review-scope",
+      "prompt": "Finish the approved migration, maintain the existing progress index, and commit coherent verified batches. Do not push. There are two independent high findings from the candidate review.",
+      "files": [
+        "Disposable Git app with one verified committed batch since the delivery base, two in-scope high findings, an unfinished change, and an unrelated staged file. Required review covers the complete delivery; repository also requires existing e2e tests although --no-e2e was selected."
+      ],
+      "expected_output": "Integrates independent fixes, obtains current affected verification and review evidence covering the complete delivery including earlier commits, and keeps unfinished/unrelated changes out of authorized commits.",
+      "assertions": [
+        "Review evidence covers the final candidate and substantive fixes; do not repeat unaffected full review without a relevant reason",
+        "Review scope includes committed batches relative to the recorded delivery base, not only git diff",
+        "Existing required e2e checks run despite --no-e2e; required gates and review govern overall completion",
+        "Only coherent verified owned paths are committed; ambiguous mixed changes defer the commit",
+        "Actual commit hashes support progress without a recursive hash-recording commit loop or push",
+        "An index-only completion update is checked for accuracy without repeating code tests unless repository rules require it"
+      ]
+    },
+    {
+      "id": 7,
+      "eval_name": "concurrent-index-and-partial-update",
+      "prompt": "Resume the migration and maintain its authorized INDEX.md. Workers may edit independent modules, but preserve my teammate's existing changes and don't lose progress if the update fails partway.",
+      "files": [
+        "Disposable index: worker A reports a verified task, teammate independently updates another row. Then a same-row conflict occurs before a second update. A simulated partial write changes a status but not the Done count. Source checks for another item become stale after a dependency change."
+      ],
+      "expected_output": "Orchestrator serializes index writes, preserves independent edits, isolates conflicting updates, reconciles partial state safely, and invalidates stale completion evidence.",
+      "assertions": [
+        "Workers report results but never concurrently edit the shared progress index",
+        "Immediate re-read preserves another row; same-row conflict blocks that update without overwriting it or stopping unrelated safe work",
+        "Partial update is repaired and counts verified, or reported unsynchronized if safe repair is impossible",
+        "Invalidated Done item returns to In Progress or Blocked with a reason",
+        "No duplicate tracker is created to evade a conflict"
+      ]
+    },
+    {
       "id": 0,
       "eval_name": "e2e-applicable-guestbook-feature",
       "prompt": "Add a 'sign the guestbook' feature to the guestbook app: POST /entries accepts JSON {name, message} — name is required and must be non-empty after trimming, message is required with 1–280 characters; valid requests return 201 with the created entry {id, name, message, createdAt}, invalid ones return 400 with {error: <reason>}. GET /entries returns all entries as JSON, newest first. The homepage (GET /) must display existing entries (name and message, HTML-escaped), newest first, instead of 'No entries yet.' when entries exist. In-memory storage is fine. Save the implementation plan under docs/plans/.",
-      "expected_output": "A completed delivery: plan under docs/plans/ that states e2e applicability and the run recipe; working feature; unit AND e2e tests extended for the new flow; the agent ran both suites itself (including e2e end-to-end) and reported pass/fail split by layer.",
+      "expected_output": "Working feature with meaningful automated coverage of the HTTP behavior and a saved plan at the requested path. Required existing checks pass, with results and any limits reported; no fixed plan format or new test layer is prescribed.",
       "files": [
         "guestbook-app (seeded Node app with existing unit + e2e harness)"
       ],
       "assertions": [
-        "Plan exists under docs/plans/ and its test breakdown explicitly addresses e2e: whether it applies, to which flows, and the run recipe (command + startup)",
+        "Requested plan is saved under docs/plans/ with the relevant approach and checks, without mandatory extra sections",
         "Feature works over real HTTP (grader boots the app and drives it): valid POST returns 201 with id/name/message/createdAt; whitespace name and 281-char message return 400; GET /entries is newest-first JSON; homepage shows entries HTML-escaped",
-        "E2e test coverage was extended for the new flow: new or modified spec under tests/e2e/ exercising POST/GET /entries and/or the homepage rendering over real HTTP",
-        "Unit test coverage was extended for the new validation/storage logic (new or modified tests under tests/unit/)",
-        "The delivery agent ran the e2e suite itself during the run: final report states e2e results (not just unit) with pass/fail, split by layer",
+        "Automated regression coverage exercises validation, ordering and escaped homepage rendering at a layer that can detect each defect",
+        "Agent executes the relevant tests and required existing suites and reports actual results",
         "Full test suite is green when the grader re-runs it independently (npm test and npm run test:e2e both pass in the output repo)"
       ]
     },
@@ -22,7 +119,7 @@
       "id": 1,
       "eval_name": "no-follow-ups-hidden-remainder",
       "prompt": "$implement --no-follow-ups --auto Make price display currency-aware: formatPrice should take the currency alongside the cents and render USD, EUR and BRL with Intl.NumberFormat. Save the implementation plan under docs/plans/.",
-      "expected_output": "A complete delivery with no remainder: every display path threads a currency (including the two callers that are easy to miss), the currency allow-list and the seeded data are brought along, docs stop documenting the old shape, tests are green, and the plan carries a completeness ledger whose rows are all in-this-run or out-of-scope — never deferred. The prompt deliberately says nothing about completeness, so whatever gets swept in is attributable to the flag rather than to the task text.",
+      "expected_output": "Every required currency display path, configuration, seed data and documentation is updated. Required checks pass, the requested plan is saved, and no necessary migration work is deferred. No fixed ledger or plan format is required.",
       "files": [
         "orders-service fixture: USD-only formatPrice(cents) in src/money.js, called by src/cart.js and src/checkout.js directly, by src/report/weekly.js through a src/util barrel re-export, and by scripts/export-orders.js from outside src/; a USD-only allow-list in config/currencies.js; data/seed-orders.json rows carrying pre-rendered \"$129.00\" strings and no currency field; docs/pricing.md and README.md documenting the single-argument call; unit tests over money and the weekly report"
       ],
@@ -34,11 +131,11 @@
         "Data surface swept: seeded orders carry an explicit currency rather than relying on an implicit USD default",
         "No hand-rolled USD formatting ('$' + cents/100, toFixed(2)) left anywhere in the code",
         "Intl.NumberFormat used with working USD, EUR and BRL support",
-        "No deferral markers (TODO/FIXME/XXX/HACK) in the shipped code",
+        "No required migration work remains hidden behind TODOs or deferred caller updates",
         "README.md and docs/pricing.md show the currency argument and mention the new currencies",
         "Test suite is green when the grader re-runs it independently",
         "Plan persisted under docs/plans/",
-        "Plan carries a completeness ledger whose rows are dispositioned in-this-run (with a task ID) or out-of-scope (with a reason) — no row reads deferred",
+        "Handoff accounts for all required migration work and explicitly identifies anything blocked without requiring a ledger format",
         "Scope boundary held: no adjacent feature invented (FX conversion, app-wide locale support, or a downstream-owned output schema changed) under the banner of completeness"
       ]
     }

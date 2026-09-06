@@ -1,40 +1,9 @@
-# Report Template
+# Optional reporting prompts
 
-Use this structure by default when the user asks for a complexity analysis, audit, scan, review, or report. Do not wait for the user to ask for these fields.
+Use only what helps explain the decision; no fixed report shape is required.
 
-## Summary
+For a supported hotspot, show its location, actual workload, why the current work is costly, a proposed improvement, and relevant behavioral tradeoffs. Distinguish estimated complexity from measured latency or resource use.
 
-- Scope analyzed:
-- Stack detected:
-- Test/build commands detected:
-- Highest-impact hotspot:
-- Patch status: proposed / implemented / blocked
-- Implementation files modified: yes / no
-- Report authority: conversation / repository path / tracker pointer
+For an implemented optimization, explain the change, checks protecting equivalence, comparable before/after measurements when available, and limitations. A concise “no supported hotspot found in this scope” is valid; do not manufacture recommendations.
 
-## Findings
-
-For each finding:
-
-- Location:
-- Current pattern:
-- Estimated current complexity:
-- Recommended change:
-- Estimated complexity after:
-- Why behavior should remain equivalent:
-- Risk level:
-- Tests or measurements needed:
-
-## Implementation Changes
-
-- Implementation files changed:
-- Main algorithmic change:
-- Complexity before:
-- Complexity after:
-
-## Verification
-
-- Tests run:
-- Build/type/lint run:
-- Benchmark or measurement:
-- Residual risk:
+Save a report only when requested and preserve the user's chosen format.

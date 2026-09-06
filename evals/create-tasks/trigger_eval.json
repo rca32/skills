@@ -1,4 +1,8 @@
 [
+  {"query": "Give me a status update on the export tasks.", "should_trigger": false},
+  {"query": "Continue the status maintenance I authorized for this task set: record task 002's new verification evidence in INDEX.md, preserving the other rows. No code changes.", "should_trigger": true},
+  {"query": "Resume implementation from docs/tasks/search/INDEX.md, keep progress current under my earlier authorization, and finish the migration with tests and review.", "should_trigger": false},
+  {"query": "We previously enabled progress maintenance, but this turn is read-only: tell me which tasks remain without updating INDEX.md.", "should_trigger": false},
   {
     "query": "Turn docs/prd/team-workspaces.md into a small set of implementation-ready engineering and QA tasks, and save them under docs/tasks/.",
     "should_trigger": true

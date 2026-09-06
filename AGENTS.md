@@ -1,12 +1,12 @@
-# Repository contract for the Alamops Codex port
+# Repository contract for Codex skills
 
 When the `rtk` command is available, prefix shell commands with it to keep command output compact.
 
 ## Mission
 
-This branch is a Codex-native experiment based on the imported Alamops skill
-collection. `skills/` is the authoring source. The untracked `alamops/` directory
-is research input only and must never be treated as installed output.
+Build outcome-focused skills that let the model choose an effective approach.
+`skills/` is the authoring source. Research documents and untracked imports are
+input only, never installed output.
 
 ## Package contract
 
@@ -62,6 +62,12 @@ fallback.
 Prefer concise entrypoints and progressive disclosure. Put fragile repeated
 mechanics in tested scripts, branch-specific detail in directly linked
 references, and copied output material in assets.
+
+Give the model goals, essential boundaries, and observable completion criteria.
+Do not prescribe phase sequences, question counts, document lengths, or review
+fleets without a concrete task-specific reason. Reuse established decisions and
+evidence. Evaluate resulting behavior and cost, not conformity to a preferred
+procedure; concise instructions alone do not prove better performance.
 
 ## Required validation
 

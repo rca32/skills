@@ -1,5 +1,7 @@
 # Optimization Playbook
 
+These are candidate transformations, not prescriptions. Check the actual workload and semantics before applying one. Hash lookup bounds below assume suitable hashing and describe expected, not worst-case, cost.
+
 ## Common Transformations
 
 ### Nested lookup loops

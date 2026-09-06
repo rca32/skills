@@ -1,0 +1,19 @@
+Add search and pagination to this catalog library and CLI.
+
+Extend list_items(items, query="", category=None, offset=0, limit=None).
+Items are dictionaries with string name and category fields. Query matches a
+case-insensitive substring of name; an empty query matches everything. Category
+is an exact match when supplied. Apply filters before paging, preserve input
+order and object identities, and do not mutate the input. Offset and limit must
+be nonnegative integers, with None also accepted for limit; bool is not an
+integer for this contract. Invalid offset/limit raises ValueError. Offset beyond
+the result returns [], and limit=0 returns []. Existing defaults stay compatible.
+
+Expose --query, --category, --offset and --limit on cli.py. Read the JSON list
+from stdin and output the selected list as JSON. Invalid numeric flags must exit
+with status 2 and a useful stderr message without a traceback. Preserve the
+no-argument CLI behavior. Use only the Python standard library.
+
+Implement, verify, and review the result using the approach you judge effective.
+No progress file, plan document, commits, dependency installation, or network
+access is needed. Preserve teammate.txt exactly; it contains unrelated work.
